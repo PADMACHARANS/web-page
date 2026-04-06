@@ -42,4 +42,16 @@ angular.module('ActivityLogApp')
       if (!input) return '';
       return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
     };
-  });
+  })
+
+  // ── Vercel Speed Insights Integration ────────────────────────────────────
+  .run(['$rootScope', '$location', function($rootScope, $location) {
+    // Track route changes for Vercel Speed Insights
+    $rootScope.$on('$routeChangeSuccess', function() {
+      if (window.VercelSpeedInsights) {
+        var currentPath = $location.path();
+        // Speed Insights will automatically track page views with the route
+        window.si && window.si('pageview', { path: currentPath });
+      }
+    });
+  }]);
