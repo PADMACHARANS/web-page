@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="ActivityLogApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Advanced User Activity Log System — track login, logout, and user actions in real time." />
+  <title>ActivityPulse — User Activity Log System</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- AngularJS 1.8 -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-animate.min.js"></script>
+
+  <!-- Feather Icons (SVG) -->
+  <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!--
+    ╔══════════════════════════════════════════════╗
+    ║   ActivityPulse — Single Page Application    ║
+    ║   Views injected by ng-view                  ║
+    ╚══════════════════════════════════════════════╝
+  -->
+
+  <!-- Animated background particles -->
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+  </div>
+
+  <!-- Router outlet -->
+  <div ng-view class="view-container ng-view-host"></div>
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ── Login View Template ────────────────────────────────────────── -->
+  <script type="text/ng-template" id="login.html">
+    <div class="login-page" ng-controller="LoginController as vm">
+
+      <!-- Decorative geometric shapes -->
+      <div class="geo-shape shape-circle-lg" aria-hidden="true"></div>
+      <div class="geo-shape shape-ring"       aria-hidden="true"></div>
+      <div class="geo-shape shape-triangle"   aria-hidden="true"></div>
+
+      <div class="login-container" ng-class="{'shake': vm.shakeForm}">
+        <!-- Logo / Brand -->
+        <div class="brand-header">
+          <div class="brand-logo">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="20" fill="url(#g1)"/>
+              <path d="M12 20 L18 26 L28 14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20" cy="20" r="17" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="40" y2="40">
+                  <stop offset="0%" stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-name">ActivityPulse</h1>
+            <p class="brand-tagline">Advanced User Activity Intelligence</p>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form name="loginForm" ng-submit="vm.login()" novalidate class="login-form">
+          <div class="form-group" ng-class="{'has-error': vm.errors.username}">
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input id="username-input"
+                     type="text"
+                     class="form-input"
+                     placeholder="Username"
+                     ng-model="vm.credentials.username"
+                     ng-change="vm.clearError('username')"
+                     autocomplete="username"
+                     required />
+              <span class="input-focus-border"></span>
+            </div>
+            <p class="error-msg" ng-show="vm.errors.username">{{vm.errors.username}}</p>
+          </div>
+
+          <div class="form-group" ng-class="{'has-error': vm.errors.password}">
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input id="password-input"
+                     type="{{vm.showPassword ? 'text' : 'password'}}"
+                     class="form-input"
+                     placeholder="Password"
+                     ng-model="vm.credentials.password"
+                     ng-change="vm.clearError('password')"
+                     autocomplete="current-password"
+                     required />
+              <button type="button" class="toggle-pw" ng-click="vm.showPassword = !vm.showPassword" title="Toggle password">
+                <svg ng-if="!vm.showPassword" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg ng-if="vm.showPassword" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+              <span class="input-focus-border"></span>
+            </div>
+            <p class="error-msg" ng-show="vm.errors.password">{{vm.errors.password}}</p>
+          </div>
+
+          <!-- Server Error -->
+          <div class="alert-error" ng-show="vm.serverError" ng-animate>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            {{vm.serverError}}
+          </div>
+
+          <button type="submit" id="login-btn" class="btn-login" ng-disabled="vm.loading">
+            <span ng-if="!vm.loading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:8px">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              Sign In to Dashboard
+            </span>
+            <span ng-if="vm.loading" class="loading-dots">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </form>
+
+        <!-- Demo accounts -->
+        <div class="demo-accounts">
+          <p class="demo-title">🔑 Demo Accounts (password: <code>password123</code>)</p>
+          <div class="demo-chips">
+            <button class="demo-chip admin-chip" ng-click="vm.fillDemo('admin')">
+              <span class="chip-dot admin-dot"></span>admin
+            </button>
+            <button class="demo-chip" ng-click="vm.fillDemo('alice')">
+              <span class="chip-dot" style="background:#4ECDC4"></span>alice
+            </button>
+            <button class="demo-chip" ng-click="vm.fillDemo('bob')">
+              <span class="chip-dot" style="background:#45B7D1"></span>bob
+            </button>
+          </div>
+        </div>
+
+        <div class="login-footer">
+          <span class="security-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Secured with BCrypt + Session Management
+          </span>
+        </div>
+      </div>
+    </div>
+  </script>
+
+  <!-- ── Dashboard View Template ───────────────────────────────────── -->
+  <script type="text/ng-template" id="dashboard.html">
+    <div class="dashboard-layout" ng-controller="DashboardController as vm" style="display:flex;flex-direction:row;width:100%;min-height:100vh;position:relative;">
+
+      <!-- ── Sidebar ────────────────────────────────────────── -->
+      <aside class="sidebar" ng-class="{'collapsed': vm.sidebarCollapsed}" style="flex-shrink:0;">
+        <div class="sidebar-header">
+          <div class="sidebar-brand">
+            <div class="brand-icon">
+              <svg viewBox="0 0 28 28" fill="none">
+                <circle cx="14" cy="14" r="14" fill="url(#sg1)"/>
+                <path d="M8 14 L13 19 L20 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                  <linearGradient id="sg1" x1="0" y1="0" x2="28" y2="28">
+                    <stop offset="0%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <span class="brand-label" ng-hide="vm.sidebarCollapsed">ActivityPulse</span>
+          </div>
+          <button class="sidebar-toggle" ng-click="vm.sidebarCollapsed = !vm.sidebarCollapsed" title="Toggle sidebar" id="sidebar-toggle-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Nav Links -->
+        <nav class="sidebar-nav">
+          <a class="nav-item" ng-class="{'active': vm.activeView === 'overview'}" ng-click="vm.setView('overview')" id="nav-overview">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <span ng-hide="vm.sidebarCollapsed">Overview</span>
+            <span class="nav-tooltip" ng-show="vm.sidebarCollapsed">Overview</span>
+          </a>
+          <a class="nav-item" ng-class="{'active': vm.activeView === 'logs'}" ng-click="vm.setView('logs')" id="nav-logs">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span ng-hide="vm.sidebarCollapsed">Activity Logs</span>
+            <span class="nav-tooltip" ng-show="vm.sidebarCollapsed">Activity Logs</span>
+          </a>
+          <a class="nav-item" ng-class="{'active': vm.activeView === 'users'}" ng-click="vm.setView('users')" ng-show="vm.currentUser.role === 'ADMIN'" id="nav-users">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span ng-hide="vm.sidebarCollapsed">Users</span>
+            <span class="nav-tooltip" ng-show="vm.sidebarCollapsed">Users</span>
+          </a>
+          <a class="nav-item" ng-class="{'active': vm.activeView === 'simulate'}" ng-click="vm.setView('simulate')" id="nav-simulate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span ng-hide="vm.sidebarCollapsed">Simulate</span>
+            <span class="nav-tooltip" ng-show="vm.sidebarCollapsed">Simulate</span>
+          </a>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="sidebar-footer">
+          <div class="user-avatar" ng-style="{'background': vm.currentUser.avatarColor}">
+            {{vm.currentUser.initials}}
+          </div>
+          <div class="user-info" ng-hide="vm.sidebarCollapsed">
+            <span class="user-name">{{vm.currentUser.fullName}}</span>
+            <span class="user-role" ng-class="{'admin-role': vm.currentUser.role === 'ADMIN'}">
+              {{vm.currentUser.role}}
+            </span>
+          </div>
+          <button class="logout-btn" ng-click="vm.logout()" title="Logout" id="logout-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ── Main Content ──────────────────────────────────── -->
+      <main class="main-content" style="flex:1;min-width:0;overflow:auto;">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <h2 class="page-title">
+              <span ng-if="vm.activeView === 'overview'">Dashboard Overview</span>
+              <span ng-if="vm.activeView === 'logs'">Activity Logs</span>
+              <span ng-if="vm.activeView === 'users'">User Management</span>
+              <span ng-if="vm.activeView === 'simulate'">Action Simulator</span>
+            </h2>
+            <span class="breadcrumb">ActivityPulse / {{vm.activeView | capitalize}}</span>
+          </div>
+          <div class="topbar-right">
+            <div class="live-indicator" ng-class="{'live-active': vm.liveRefresh}">
+              <span class="live-dot"></span>
+              <span>{{vm.liveRefresh ? 'LIVE' : 'PAUSED'}}</span>
+            </div>
+            <button class="btn-icon-sm" ng-click="vm.toggleLiveRefresh()" title="Toggle live refresh" id="live-toggle-btn">
+              <svg ng-if="vm.liveRefresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+              </svg>
+              <svg ng-if="!vm.liveRefresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+            <button class="btn-icon-sm" ng-click="vm.refreshData()" title="Refresh now" id="refresh-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ng-class="{'spin': vm.refreshing}">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Demo Mode Banner (shows when Tomcat backend is unavailable) -->
+        <div class="demo-banner" ng-if="vm.inDemoMode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span><strong>Demo Mode Active</strong> — Backend (Tomcat+MySQL) not detected. All data is mock. Deploy the WAR to Tomcat for full persistence.</span>
+        </div>
+
+        <!-- ══ VIEW: Overview ══════════════════════════════════════ -->
+        <section ng-if="vm.activeView === 'overview'" class="view-section" ng-animate>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card" ng-repeat="card in vm.statCards" ng-style="{'--accent': card.color}" id="stat-card-{{$index}}">
+              <div class="stat-icon" ng-style="{'background': card.color + '22', 'color': card.color}">
+                <span ng-bind-html="card.icon"></span>
+              </div>
+              <div class="stat-body">
+                <p class="stat-label">{{card.label}}</p>
+                <h3 class="stat-value">
+                  <span class="counter" data-target="{{card.value}}">{{card.value}}</span>
+                </h3>
+                <p class="stat-delta" ng-class="{'positive': card.deltaPositive}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline ng-if="card.deltaPositive" points="18 15 12 9 6 15"/>
+                    <polyline ng-if="!card.deltaPositive" points="6 9 12 15 18 9"/>
+                  </svg>
+                  {{card.delta}}
+                </p>
+              </div>
+              <div class="stat-sparkline" ng-style="{'background': 'linear-gradient(135deg, ' + card.color + '11, ' + card.color + '33)'}"></div>
+            </div>
+          </div>
+
+          <!-- Activity Breakdown + Recent Feed -->
+          <div class="overview-bottom">
+            <!-- Breakdown Chart -->
+            <div class="glass-card breakdown-card">
+              <div class="card-header">
+                <h3>Action Breakdown</h3>
+                <span class="badge-live">Live</span>
+              </div>
+              <div class="breakdown-list">
+                <div class="breakdown-item" ng-repeat="item in vm.stats.breakdown">
+                  <div class="breakdown-meta">
+                    <span class="action-badge" ng-class="'badge-' + item.type.toLowerCase()">{{item.type}}</span>
+                    <span class="breakdown-count">{{item.count}}</span>
+                  </div>
+                  <div class="breakdown-bar-track">
+                    <div class="breakdown-bar-fill" ng-style="{'width': vm.getPercent(item.count) + '%', 'background': vm.getActionColor(item.type)}"></div>
+                  </div>
+                </div>
+                <div class="empty-state-sm" ng-if="!vm.stats.breakdown || vm.stats.breakdown.length === 0">
+                  No data yet
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="glass-card feed-card">
+              <div class="card-header">
+                <h3>Recent Activity</h3>
+                <button class="link-btn" ng-click="vm.setView('logs')">View All →</button>
+              </div>
+              <div class="activity-feed">
+                <div class="feed-item" ng-repeat="log in vm.recentLogs | limitTo:8" ng-animate>
+                  <div class="feed-avatar" ng-style="{'background': log.avatarColor}">{{vm.getInitials(log.fullName)}}</div>
+                  <div class="feed-body">
+                    <p class="feed-desc">{{log.description}}</p>
+                    <span class="feed-time">{{vm.timeAgo(log.createdAt)}} · {{log.ipAddress}}</span>
+                  </div>
+                  <span class="action-badge-sm" ng-class="'badge-' + log.actionType.toLowerCase()">{{log.actionType}}</span>
+                </div>
+                <div class="empty-state-sm" ng-if="!vm.recentLogs || vm.recentLogs.length === 0">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  <p>No recent activity</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ VIEW: Activity Logs ════════════════════════════════ -->
+        <section ng-if="vm.activeView === 'logs'" class="view-section">
+
+          <!-- Filter Bar -->
+          <div class="filter-bar glass-card">
+            <div class="filter-chips">
+              <button class="filter-chip" ng-class="{'active': vm.logFilter === f}" ng-repeat="f in vm.filterOptions" ng-click="vm.applyFilter(f)" id="filter-{{f}}">
+                {{f}}
+              </button>
+            </div>
+            <div class="filter-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" placeholder="Search logs..." ng-model="vm.searchQuery" ng-change="vm.onSearch()" id="log-search-input" />
+            </div>
+          </div>
+
+          <!-- Logs Table -->
+          <div class="glass-card table-card">
+            <div class="loading-overlay" ng-show="vm.logsLoading">
+              <div class="spinner"></div>
+            </div>
+            <div class="table-wrapper">
+              <table class="activity-table" id="activity-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>IP Address</th>
+                    <th>Session</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="log in vm.logs | filter:vm.searchQuery" ng-animate class="table-row">
+                    <td>
+                      <div class="user-cell">
+                        <div class="mini-avatar" ng-style="{'background': log.avatarColor}">{{vm.getInitials(log.fullName)}}</div>
+                        <div>
+                          <span class="user-cell-name">{{log.fullName}}</span>
+                          <span class="user-cell-sub">@{{log.username}}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="action-badge" ng-class="'badge-' + log.actionType.toLowerCase()">{{log.actionType}}</span></td>
+                    <td class="desc-cell">{{log.description}}</td>
+                    <td><code class="ip-code">{{log.ipAddress || '—'}}</code></td>
+                    <td><code class="session-code" title="{{log.sessionId}}">{{log.sessionId ? (log.sessionId | limitTo:8) + '…' : '—'}}</code></td>
+                    <td class="time-cell">{{log.createdAt}}</td>
+                  </tr>
+                  <tr ng-if="vm.logs.length === 0">
+                    <td colspan="6" class="empty-row">
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      <p>No activity logs found</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-bar" ng-show="vm.totalPages > 1">
+              <button class="page-btn" ng-disabled="vm.currentPage === 1" ng-click="vm.goToPage(vm.currentPage - 1)" id="prev-page-btn">← Prev</button>
+              <span class="page-info">Page {{vm.currentPage}} of {{vm.totalPages}}</span>
+              <button class="page-btn" ng-disabled="vm.currentPage === vm.totalPages" ng-click="vm.goToPage(vm.currentPage + 1)" id="next-page-btn">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ VIEW: Users ════════════════════════════════════════ -->
+        <section ng-if="vm.activeView === 'users'" class="view-section">
+          <div class="glass-card">
+            <div class="card-header">
+              <h3>Registered Users</h3>
+              <span class="badge-count">{{vm.users.length}} users</span>
+            </div>
+            <div class="users-grid">
+              <div class="user-card" ng-repeat="u in vm.users" ng-animate>
+                <div class="user-card-avatar" ng-style="{'background': u.avatarColor}">{{u.initials}}</div>
+                <div class="user-card-body">
+                  <h4 class="user-card-name">{{u.fullName}}</h4>
+                  <p class="user-card-email">{{u.email}}</p>
+                  <div class="user-card-meta">
+                    <span class="role-tag" ng-class="{'role-admin': u.role === 'ADMIN'}">{{u.role}}</span>
+                    <span class="status-dot" ng-class="{'active-dot': u.isActive}" title="{{u.isActive ? 'Active' : 'Inactive'}}"></span>
+                  </div>
+                </div>
+                <div class="user-card-footer">
+                  <p>Last login</p>
+                  <span>{{u.lastLogin || 'Never'}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ VIEW: Simulate ═════════════════════════════════════ -->
+        <section ng-if="vm.activeView === 'simulate'" class="view-section">
+          <div class="glass-card simulate-card">
+            <div class="card-header">
+              <h3>Action Simulator</h3>
+              <p class="card-sub">Generate activity log entries to test the system</p>
+            </div>
+            <div class="simulate-body">
+              <div class="simulate-form">
+                <div class="form-group">
+                  <label>Action Type</label>
+                  <select class="form-select" ng-model="vm.simAction" id="sim-action-select">
+                    <option value="ACTION">⚡ General Action</option>
+                    <option value="PROFILE_UPDATE">👤 Profile Update</option>
+                    <option value="DATA_EXPORT">📥 Data Export</option>
+                    <option value="SETTINGS_CHANGE">⚙️ Settings Change</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Custom Description</label>
+                  <input type="text" class="form-input" placeholder="Describe the action..." ng-model="vm.simDescription" id="sim-description-input" />
+                </div>
+                <div class="simulate-presets">
+                  <p class="preset-label">Quick Presets:</p>
+                  <div class="preset-grid">
+                    <button class="preset-btn" ng-repeat="p in vm.presets" ng-click="vm.applyPreset(p)" id="preset-{{$index}}">
+                      {{p.emoji}} {{p.label}}
+                    </button>
+                  </div>
+                </div>
+                <button class="btn-simulate" ng-click="vm.simulateAction()" ng-disabled="vm.simulating" id="simulate-btn">
+                  <svg ng-if="!vm.simulating" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  </svg>
+                  <span ng-if="!vm.simulating">Fire Action</span>
+                  <span ng-if="vm.simulating" class="loading-dots"><span></span><span></span><span></span></span>
+                </button>
+              </div>
+              <!-- Sim Log Output -->
+              <div class="sim-output">
+                <div class="sim-output-header">
+                  <span>📋 Simulation Log</span>
+                  <button class="link-btn" ng-click="vm.simLogs = []">Clear</button>
+                </div>
+                <div class="sim-log-list">
+                  <div class="sim-log-item" ng-repeat="entry in vm.simLogs | limitTo:10" ng-animate>
+                    <span class="sim-log-time">{{entry.time}}</span>
+                    <span class="action-badge" ng-class="'badge-' + entry.type.toLowerCase()">{{entry.type}}</span>
+                    <span class="sim-log-desc">{{entry.desc}}</span>
+                    <span class="sim-log-status" ng-class="{'ok': entry.ok, 'fail': !entry.ok}">{{entry.ok ? '✓' : '✗'}}</span>
+                  </div>
+                  <div class="empty-state-sm" ng-if="vm.simLogs.length === 0">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <p>Fire an action to see output here</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </script>
+
+  <!-- Angular App Scripts -->
+  <script src="app/app.module.js"></script>
+  <script src="app/app.config.js"></script>
+  <script src="app/services/auth.service.js"></script>
+  <script src="app/controllers/login.controller.js"></script>
+  <script src="app/controllers/dashboard.controller.js"></script>
+</body>
+</html>
